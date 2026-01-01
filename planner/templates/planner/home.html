@@ -1,0 +1,77 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attendance planner</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'planner/style.css' %}">
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>How many classes can I miss?</h1>
+    <p>Add a subject to see how many classes you can skip, or how many you must attend to get back on track.</p>
+  </header>
+
+  <form method="post" action="{% url 'planner:home' %}" class="entry" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="error" role="alert">{{ form.non_field_errors.0 }}</p>{% endif %}
+    {% for field in form %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.errors %}<p class="error" id="{{ field.auto_id }}_error">{{ field.errors.0 }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit">Add subject</button>
+  </form>
+
+  <main>
+    {% for message in messages %}<p class="message" role="status">{{ message }}</p>{% endfor %}
+
+    {% for r in reports %}
+      <section class="subject {% if r.is_safe %}safe{% else %}short{% endif %}">
+        <div class="summary">
+          <h2>{{ r.name }}</h2>
+          <p class="percent">{{ r.percent|floatformat:1 }}%</p>
+          <p class="counts">{{ r.attended }} of {{ r.held }} attended, {{ r.target }}% needed</p>
+          <form method="post" action="{% url 'planner:remove' forloop.counter0 %}">
+            {% csrf_token %}
+            <button type="submit" class="remove" aria-label="Remove {{ r.name }}">Remove</button>
+          </form>
+        </div>
+        <div>
+          <p class="verdict">
+            {% if r.must_attend is None %}
+              You can't reach 100% any more, because you have already missed {{ r.missed }} class{{ r.missed|pluralize:"es" }}.
+            {% elif r.must_attend %}
+              Attend the next {{ r.must_attend }} class{{ r.must_attend|pluralize:"es" }} to reach {{ r.target }}%.
+            {% elif r.can_miss %}
+              You can miss the next {{ r.can_miss }} class{{ r.can_miss|pluralize:"es" }} and stay at {{ r.target }}% or above.
+            {% else %}
+              You are just at the limit. Missing the next class takes you below {{ r.target }}%.
+            {% endif %}
+          </p>
+          <div class="register" aria-hidden="true">
+            {% for _ in r.attended_boxes %}<i class="present"></i>{% endfor %}{% for _ in r.missed_boxes %}<i class="absent"></i>{% endfor %}{% for _ in r.must_attend_boxes %}<i class="attend-next"></i>{% endfor %}{% for _ in r.can_miss_boxes %}<i class="miss-next"></i>{% endfor %}
+          </div>
+        </div>
+      </section>
+    {% empty %}
+      <p class="empty">No subjects yet. Try one: 40 classes held, 32 attended, 75% required.</p>
+    {% endfor %}
+
+    {% if reports %}
+      <ul class="key">
+        <li><i class="present"></i> Attended</li>
+        <li><i class="absent"></i> Missed</li>
+        <li><i class="attend-next"></i> Must attend next</li>
+        <li><i class="miss-next"></i> Can miss next</li>
+      </ul>
+      <p class="note">Boxes show totals, not the order of your classes. At most 40 future classes are drawn.</p>
+    {% endif %}
+  </main>
+</div>
+</body>
+</html>

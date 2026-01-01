@@ -1,0 +1,110 @@
+/* Look: a college attendance register. Pale green ruled paper, blue ink, red ink. */
+:root {
+  --paper: #e6f0ea;
+  --rule: #a9c8b7;
+  --ink: #1c2f7a;
+  --text: #20283d;
+  --red: #b3202c;
+  --white: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font: 1rem/1.5 "Segoe UI", system-ui, sans-serif;
+}
+
+.page { max-width: 68rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+
+h1, h2, .percent { font-family: Bahnschrift, "Arial Narrow", "Segoe UI", sans-serif; margin: 0; }
+h1 { font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.05; color: var(--ink); }
+header p { max-width: 36rem; margin: .75rem 0 2rem; }
+
+/* The form that adds a subject */
+.entry {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr auto;
+  gap: 1rem;
+  align-items: start;
+  padding: 1.25rem 0;
+  border-top: 3px double var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+.entry > .error { grid-column: 1 / -1; margin: 0; }
+.field label { display: block; font-size: .875rem; margin-bottom: .25rem; white-space: nowrap; }
+.field input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 .75rem;
+  border: 1px solid #5f7f70;
+  background: var(--white);
+  color: inherit;
+  font: inherit;
+}
+.entry button {
+  height: 2.75rem;
+  margin-top: 1.56rem;
+  padding: 0 1.25rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--white);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.entry button:hover { background: #13215a; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.error { color: var(--red); font-size: .875rem; margin: .25rem 0 0; }
+
+.message { margin: 1rem 0 0; font-weight: 600; }
+.empty { padding: 2rem 0; }
+
+/* One subject is one row of the register */
+.subject {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  gap: 2rem;
+  padding: 1.75rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.subject h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
+.percent { font-size: 2.75rem; line-height: 1.1; color: var(--ink); }
+.short .percent, .short .verdict { color: var(--red); }
+.counts { margin: 0 0 .5rem; font-size: .875rem; }
+.verdict { margin: 0 0 1rem; font-size: 1.25rem; font-weight: 600; }
+.remove {
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.register { display: flex; flex-wrap: wrap; gap: 4px; }
+i { display: inline-block; width: 18px; height: 18px; border: 1.5px solid var(--ink); }
+.present { background: var(--ink); }
+.absent {
+  border-color: var(--red);
+  background: linear-gradient(45deg, transparent 44%, var(--red) 44% 56%, transparent 56%), var(--white);
+}
+.attend-next { border-style: dashed; background: var(--white); }
+.miss-next { border: 1.5px dotted var(--red); }
+
+.key { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding: 0; margin: 1.5rem 0 .5rem; list-style: none; font-size: .875rem; }
+.key li { display: flex; align-items: center; gap: .5rem; }
+.note { font-size: .875rem; margin: 0; }
+
+@media (max-width: 52rem) {
+  .entry { grid-template-columns: 1fr 1fr; }
+  .field label { white-space: normal; }
+  .field:first-of-type, .entry button { grid-column: 1 / -1; }
+  .entry button { margin-top: 0; }
+  .subject { grid-template-columns: 1fr; gap: 1rem; }
+}
